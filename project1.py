@@ -20,102 +20,86 @@ WORDCLOUD_OK = False
 # --- UI ENHANCEMENT 1: Page
 st.set_page_config(page_title="Startup Funding — Project 1 (Advanced)", layout="wide", initial_sidebar_state="expanded")
 
-# --- UI ENHANCEMENT 2: VIBRANT CYBER-DARK THEME CSS ---
-# New color palette:
-# --primary: #00f2fe (Electric Cyan)
-# --secondary: #a87ffc (Vaporwave Purple)
-# --background: #0d1222 (Deep Dark Blue)
-# --surface: #1a223a (Subtle Dark Surface)
-# --card-bg: rgba(26, 34, 58, 0.75) (Translucent Surface)
-# --text-primary: #e0f7fa (Near White)
-# --text-secondary: #9fa8da (Muted Light Purple)
-
-CYBER_DARK_CSS = """
+# --- UI ENHANCEMENT 2: PROFESSIONAL LIGHT THEME CSS ---
+# Targeted specifically to fix visibility issues when system is in Light Mode
+CYBER_LIGHT_CSS = """
 <style>
+/* FORCE GLOBAL LIGHT THEME */
+:root {
+    --st-color-background: #f8f9fa;
+    --st-color-secondary-background: #ffffff;
+    --st-color-text: #1e293b;
+    --primary-color: #007bff;
+}
+
+/* Force App Background */
+[data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stApp"] {
+    background-color: #f8f9fa !important;
+}
+
+/* Force Text Visibility */
+[data-testid="stApp"] * {
+    color: #1e293b;
+}
+
 :root{
-  --primary: #00f2fe; /* Electric Cyan */
-  --secondary: #a87ffc; /* Vaporwave Purple */
-  --background: #0d1222; /* Deep Dark Blue */
-  --surface: #1a223a; /* Subtle Dark Surface */
-  --card-bg: rgba(26, 34, 58, 0.75); /* Translucent Card */
-  --text-primary: #e0f7fa;
-  --text-secondary: #9fa8da;
-  --gradient-neon: linear-gradient(90deg, #00f2fe, #a87ffc);
-  --shadow-neon: 0 0 10px rgba(0, 242, 254, 0.5), 0 0 20px rgba(168, 127, 252, 0.3);
-  --border-neon: 1px solid rgba(0, 242, 254, 0.3);
+  --primary: #007bff; /* Azure Blue */
+  --secondary: #6366f1; /* Indigo */
+  --background: #f8f9fa;
+  --surface: #ffffff;
+  --card-bg: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --gradient-neon: linear-gradient(90deg, #007bff, #6366f1);
 }
 
-/* page background */
-[data-testid="stApp"] {
-  background-color: var(--background);
-  color: var(--text-primary);
-}
-
-/* main container cards - adds the glass-like effect */
+/* Main container cards - Soft Elevation */
 .section-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(5px);
+  background: var(--card-bg) !important;
   padding: 22px;
-  border-radius: 18px;
-  border: var(--border-neon);
-  box-shadow: 0 8px 30px rgba(2,6,23,0.9);
+  border-radius: 15px;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   margin-bottom: 30px;
-  transition: all 0.3s ease-in-out;
-}
-.section-card:hover {
-    border-color: rgba(168, 127, 252, 0.5); /* Purple hint on hover */
-    box-shadow: var(--shadow-neon);
 }
 
-/* metric cards */
+/* Metric cards override */
 div[data-testid="stMetric"] {
-  background: var(--surface);
-  padding: 18px !important;
-  border-radius: 14px !important;
-  border: 1px solid var(--text-secondary) !important;
-  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.1);
-  transition: transform 0.2s;
+  background: var(--surface) !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
 }
-div[data-testid="stMetric"]:hover {
-    transform: translateY(-3px);
-    border-color: var(--primary) !important;
+div[data-testid="stMetric"] label p {
+    color: var(--text-secondary) !important;
+    font-weight: 600;
 }
-div[data-testid="stMetric"] label p { /* Metric label */
-    color: var(--text-secondary);
-    font-size: 14px;
-    font-weight: 500;
-}
-div[data-testid="stMetric"] div > div:first-child p { /* Metric value */
-    font-weight: 800;
-    font-size: 26px;
-    color: var(--primary); /* Use primary neon color */
-    text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);
+div[data-testid="stMetric"] div > div:first-child p {
+    color: var(--primary) !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
 }
 
-/* nice tab style */
+/* Sidebar styling - Clean White */
+[data-testid="stSidebar"] {
+    background-color: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+[data-testid="stSidebar"] * {
+    color: var(--text-primary) !important;
+}
+
+/* Tabs - Modern Minimalist */
 .stTabs [data-baseweb="tab-list"] button {
-  font-weight: 600 !important;
+  background-color: transparent !important;
   color: var(--text-secondary) !important;
-  transition: all 0.2s;
-  background-color: var(--surface);
-  border-radius: 10px 10px 0 0 !important;
-  margin-right: 5px;
-  padding: 10px 15px;
+  font-weight: 600 !important;
 }
 .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
-  background: var(--gradient-neon) !important;
-  color: var(--background) !important; /* Dark text on bright tab */
-  border-radius: 10px !important;
-  box-shadow: 0 2px 10px rgba(168, 127, 252, 0.5);
+  color: var(--primary) !important;
+  border-bottom: 2px solid var(--primary) !important;
 }
 
-/* table hover */
-.stDataFrame tbody tr:hover { 
-    background-color: rgba(168, 127, 252, 0.1) !important; /* Light purple hover */
-    transition: background-color 0.2s;
-}
-
-/* header with gradient effect */
+/* Header with Gradient */
 .header-gradient {
   font-size:48px; 
   font-weight:900;
@@ -123,64 +107,44 @@ div[data-testid="stMetric"] div > div:first-child p { /* Metric value */
   -webkit-background-clip: text; 
   color:transparent;
   margin-bottom: 0;
-  text-shadow: 0 0 5px rgba(0, 242, 254, 0.2);
 }
 
-/* Sub-headers inside cards */
+/* Sub-headers */
 h3 {
-    border-left: 4px solid var(--secondary); /* Purple accent */
+    border-left: 4px solid var(--primary);
     padding-left: 12px;
-    margin-top: 20px;
-    margin-bottom: 15px;
-    color: var(--text-primary);
+    color: var(--text-primary) !important;
 }
 h4 {
-    color: var(--primary); /* Cyan for titles */
-    margin-top: 10px;
-}
-hr {
-    border-top: 1px dashed rgba(168, 127, 252, 0.3);
+    color: var(--primary) !important;
 }
 
-
-/* Sidebar styling */
-[data-testid="stSidebar"] {
-    background: #0a0e1c; /* Slightly darker than main background */
-    border-right: 3px solid var(--primary); /* Bold primary accent border */
-    box-shadow: 5px 0 15px rgba(0, 242, 254, 0.1);
-}
-.stSelectbox, .stSlider, .stNumberInput {
-    padding-top: 5px;
-    padding-bottom: 5px;
-}
+/* Buttons */
 .stButton>button {
-    background: var(--gradient-neon);
-    color: var(--background);
+    background: var(--gradient-neon) !important;
+    color: white !important;
     font-weight: 700;
-    border-radius: 8px;
     border: none;
-    box-shadow: 0 4px 10px rgba(168, 127, 252, 0.5);
-    transition: all 0.3s;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
 }
-.stButton>button:hover {
-    opacity: 0.9;
-    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.8);
+
+/* DataFrames Fix */
+.stDataFrame {
+    background-color: #ffffff !important;
 }
 </style>
 """
 
-st.markdown(CYBER_DARK_CSS, unsafe_allow_html=True)
+st.markdown(CYBER_LIGHT_CSS, unsafe_allow_html=True)
 
 # --- decorative main header ---
 st.markdown("""
-<div class='section-card' style='margin-bottom: 35px; padding: 30px; background: rgba(168, 127, 252, 0.05); border: 1px solid rgba(168, 127, 252, 0.3);'>
+<div class='section-card' style='border-top: 5px solid #007bff;'>
   <div style='display:flex;align-items:center;gap:20px'>
     <div style='flex:1'>
       <div class='header-gradient'>🚀 Startup Funding Matrix </div>
-      <div style='color:var(--text-secondary);margin-top:10px; font-size: 18px; font-style:italic;'>
-        Advanced analytics for your funding dataset. Initiating Cyber-Visuals...
+      <div style='color:#64748b; margin-top:10px; font-size: 18px; font-style:italic;'>
+        Advanced analytics for your funding dataset. Mode: Professional Light.
       </div>
     </div>
   </div>
@@ -425,12 +389,12 @@ def recommend_businesses(budget, preferred_sector=None, preferred_city=None, top
 def color_for_page(page_name):
     # Map pages to hex colors for sidebar title styling
     colors = {
-        "Overview": "#00f2fe", "Startups": "#a87ffc", "Investors & Analysis": "#f9f871",
-        "Sectors": "#ff7c43", "Cities": "#43d9ff",
-        "Investor Comparison": "#ff7c43", "Trends": "#a87ffc", "Business Recommendation": "#00f2fe",
-        "Data & Tools": "#70c4b4"
+        "Overview": "#007bff", "Startups": "#6366f1", "Investors & Analysis": "#2d3436",
+        "Sectors": "#d63031", "Cities": "#00b894",
+        "Investor Comparison": "#e17055", "Trends": "#6c5ce7", "Business Recommendation": "#0984e3",
+        "Data & Tools": "#636e72"
     }
-    return colors.get(page_name, "#00f2fe")
+    return colors.get(page_name, "#007bff")
 
 
 # ------------------------------
@@ -472,7 +436,7 @@ def get_prediction(data_series, forecast_steps=1):
 # Sidebar Navigation
 # ------------------------------
 page_color = color_for_page(st.session_state.get('page', "Overview"))
-st.sidebar.markdown(f"<h1 style='color:{page_color}; text-shadow: 0 0 5px {page_color};'>🚀 FUNDING MATRIX</h1>",
+st.sidebar.markdown(f"<h1 style='color:{page_color};'>🚀 FUNDING MATRIX</h1>",
                     unsafe_allow_html=True)
 
 # Use st.session_state to track the current page, ensuring the sidebar reflects the current state
@@ -503,7 +467,7 @@ st.session_state['page'] = page
 
 if page == "Overview":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#00f2fe;'>📊 Ecosystem Overview</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#007bff;'>📊 Ecosystem Overview</h2>", unsafe_allow_html=True)
 
     total_funding = working_df["amount"].sum()
     total_startups = working_df["startup"].nunique()
@@ -575,8 +539,8 @@ if page == "Overview":
                 y=y_pred,
                 mode='lines+markers',
                 name='Forecast',
-                line=dict(color='yellow', dash='dash'),
-                marker=dict(size=8, symbol='star', color='yellow')
+                line=dict(color='#d63031', dash='dash'),
+                marker=dict(size=8, symbol='star', color='#d63031')
             ))
 
             st.info(f"🔮 **Forecast for {int(next_year)}:** ₹{int(next_amount):,.0f} (Based on Linear Trend)")
@@ -585,7 +549,7 @@ if page == "Overview":
             title="Total Funding Over Time (INR) with 1-Year Forecast",
             xaxis_title="Year",
             yaxis_title="Total Funding (INR)",
-            template="plotly_dark",
+            template="plotly_white",
             legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01)
         )
 
@@ -605,14 +569,14 @@ if page == "Overview":
         )
         st.subheader("Top 15 Funded Sectors")
         st.plotly_chart(px.bar(sec, x="sector", y="amount", text="amount",
-                               template="plotly_dark",
+                               template="plotly_white",
                                title="Funding Distribution by Sector"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 elif page == "Startups":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#a87ffc;'>🚀 Startup Deep Dive</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#6366f1;'>🚀 Startup Deep Dive</h2>", unsafe_allow_html=True)
     selected = st.selectbox("Select Startup", sorted(working_df["startup"].unique()))
 
     data = working_df[working_df["startup"] == selected]
@@ -630,14 +594,14 @@ elif page == "Startups":
     if "round_type" in data.columns and not data.empty:
         st.subheader("Funding by Round Type")
         st.plotly_chart(px.bar(data, x="round_type", y="amount",
-                               template="plotly_dark",
+                               template="plotly_white",
                                title=f"Funding Amounts by Round Type for {selected}"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 # --- MODIFICATION: Combined Investor Section ---
 elif page == "Investors & Analysis":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#f9f871;'>💼 Investor Portfolio & Performance</h2>", unsafe_allow_allow_html=True)
+    st.markdown("<h2 style='color:#2d3436;'>💼 Investor Portfolio & Performance</h2>", unsafe_allow_html=True)
 
     investors = extract_investor_list(working_df)
     investor = st.selectbox("Select Investor for Analysis", ["-- choose --"] + investors)
@@ -660,14 +624,14 @@ elif page == "Investors & Analysis":
             sec = data.groupby("sector")["amount"].sum().reset_index()
             st.markdown("#### Sector Allocation")
             st.plotly_chart(px.pie(sec, names="sector", values="amount",
-                                   template="plotly_dark",
+                                   template="plotly_white",
                                    title=f"Sector Allocation for {investor}"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 elif page == "Sectors":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#ff7c43;'>🏭 Sector Investment Breakdown</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#d63031;'>🏭 Sector Investment Breakdown</h2>", unsafe_allow_html=True)
 
     clean_sectors = sorted([s for s in working_df["sector"].unique() if s.strip() != ""])
     sector = st.selectbox("Select Sector", ["-- choose --"] + clean_sectors)
@@ -707,7 +671,7 @@ elif page == "Sectors":
             growth_color = "green" if predicted_growth_rate >= 0 else "red"
 
             col_s4.markdown(
-                f"<div style='border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px;'> "
+                f"<div style='border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; padding: 8px;'> "
                 f"<p style='color:var(--text-secondary); font-size: 14px; font-weight: 500; margin:0;'>Predicted Growth ({int(pred_series.index[0])})</p>"
                 f"<p style='font-weight: 700; font-size: 20px; color:{growth_color}; margin:0;'>"
                 f"{predicted_growth_rate:.2f}%"
@@ -721,13 +685,13 @@ elif page == "Sectors":
         st.markdown(f"### Top Funded Startups in **{sector}**")
         st.dataframe(summary.style.format({'total_funding': '₹{:,.0f}'}), use_container_width=True)
         st.plotly_chart(px.bar(summary.head(10), x="startup", y="total_funding",
-                               template="plotly_dark",
+                               template="plotly_white",
                                title=f"Top 10 Startups by Funding in {sector}"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 elif page == "Cities":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#43d9ff;'>📍 City Investment Hubs</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#00b894;'>📍 City Investment Hubs</h2>", unsafe_allow_html=True)
 
     cities = sorted(working_df["city"].dropna().unique())
     city = st.selectbox("Select City", ["-- choose --"] + cities)
@@ -756,14 +720,14 @@ elif page == "Cities":
             trend = df_city.groupby("year")["amount"].sum().reset_index()
             st.subheader("Funding Trend Over Years")
             st.plotly_chart(px.line(trend, x="year", y="amount",
-                                    template="plotly_dark",
+                                    template="plotly_white",
                                     title=f"Funding Trend in {city}"),
                             use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 elif page == "Investor Comparison":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#ff7c43;'>⚔️ Compare Investor Portfolios</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#e17055;'>⚔️ Compare Investor Portfolios</h2>", unsafe_allow_html=True)
 
     inv_list = extract_investor_list(working_df)
 
@@ -779,7 +743,7 @@ elif page == "Investor Comparison":
         c1.metric(f"Total Funded by {inv1}", f"₹{df1['amount'].sum():,.0f}")
         c2.metric(f"Total Funded by {inv2}", f"₹{df2['amount'].sum():,.0f}")
 
-        st.markdown("<hr style='border-top: 1px dashed rgba(168, 127, 252, 0.3); margin: 20px 0;'>",
+        st.markdown("<hr style='border-top: 1px dashed rgba(0,0,0,0.1); margin: 20px 0;'>",
                     unsafe_allow_html=True)
 
         st.subheader("Sector Investment Comparison")
@@ -789,18 +753,18 @@ elif page == "Investor Comparison":
         colA, colB = st.columns(2)
         colA.markdown(f"#### **{inv1}** Sector Distribution")
         colA.plotly_chart(px.pie(sec1, names="sector", values="amount",
-                                 template="plotly_dark",
+                                 template="plotly_white",
                                  title=inv1), use_container_width=True)
 
         colB.markdown(f"#### **{inv2}** Sector Distribution")
         colB.plotly_chart(px.pie(sec2, names="sector", values="amount",
-                                 template="plotly_dark",
+                                 template="plotly_white",
                                  title=inv2), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 elif page == "Trends":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#a87ffc;'>📈 Funding Trends over Years</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#6c5ce7;'>📈 Funding Trends over Years</h2>", unsafe_allow_html=True)
 
     # Note: We must recalculate yearly here to prevent caching issues from modifications in other pages
     yearly_df = (
@@ -859,12 +823,12 @@ elif page == "Trends":
                 y=y_pred,
                 mode='lines+markers',
                 name='1-Year Forecast',
-                line=dict(color='#00f2fe', dash='dash'),
-                marker=dict(size=8, symbol='star', color='#00f2fe')
+                line=dict(color='#d63031', dash='dash'),
+                marker=dict(size=8, symbol='star', color='#d63031')
             ))
             st.info(f"🔮 **Total Funding Forecast for {int(next_year)}:** ₹{int(next_amount):,.0f}")
 
-        fig_fund.update_layout(title="Total Funding by Year", template="plotly_dark", yaxis_title="Total Funding (INR)")
+        fig_fund.update_layout(title="Total Funding by Year", template="plotly_white", yaxis_title="Total Funding (INR)")
         st.plotly_chart(fig_fund, use_container_width=True)
 
     with deal_tab:
@@ -876,7 +840,7 @@ elif page == "Trends":
             x=yearly_df.index,
             y=yearly_df['deal_count'],
             name='Historical Deals',
-            marker_color='#a87ffc'
+            marker_color='#6c5ce7'
         ))
 
         # Forecast data
@@ -888,24 +852,24 @@ elif page == "Trends":
                 x=[next_year],
                 y=[next_count],
                 name='1-Year Forecast',
-                marker_color='#f9f871',
+                marker_color='#d63031',
                 opacity=0.7
             ))
             st.info(f"🔮 **Deal Count Forecast for {int(next_year)}:** {next_count} Deals")
 
-        fig_deal.update_layout(title="Total Deals by Year", template="plotly_dark", yaxis_title="Deal Count")
+        fig_deal.update_layout(title="Total Deals by Year", template="plotly_white", yaxis_title="Deal Count")
         st.plotly_chart(fig_deal, use_container_width=True)
 
     with avg_tab:
         st.plotly_chart(px.line(yearly_df.reset_index(), x="year", y="avg_funding", markers=True,
-                                template="plotly_dark",
+                                template="plotly_white",
                                 title="Average Funding per Deal by Year"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
 
 elif page == "Business Recommendation":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#00f2fe;'>💡 Business Recommendation Engine</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#0984e3;'>💡 Business Recommendation Engine</h2>", unsafe_allow_html=True)
 
     with st.expander("🛠 Set Recommendation Parameters", expanded=True):
 
@@ -949,25 +913,25 @@ elif page == "Business Recommendation":
         for i, r in enumerate(recs, start=1):
 
             # --- Recommendation Card ---
-            # New recommendation card style with neon glow and purple border
+            # New recommendation card style with light border
             st.markdown(
-                f"<div style='border: 1px solid var(--secondary); border-radius: 12px; padding: 20px; margin-bottom: 20px; background: rgba(168, 127, 252, 0.1); box-shadow: 0 0 10px rgba(168, 127, 252, 0.2);'>",
+                f"<div style='border: 1px solid #0984e3; border-radius: 12px; padding: 20px; margin-bottom: 20px; background: rgba(9, 132, 227, 0.05);'>",
                 unsafe_allow_html=True)
 
             # UI Enhancement 6: Use columns for scores and main details for clarity
             col_rec1, col_rec2 = st.columns([3, 1])
 
-            col_rec1.markdown(f"#### {i}. <span style='color:var(--primary);'>{r['sector']}</span>",
+            col_rec1.markdown(f"#### {i}. <span style='color:#0984e3;'>{r['sector']}</span>",
                               unsafe_allow_html=True)
             col_rec1.markdown(
-                f"<p style='color:var(--text-secondary);'>Suggested Funding Range: <span style='font-weight:700; color:var(--primary);'>₹{r['suggested_min']:,} — ₹{r['suggested_max']:,}</span></p>",
+                f"<p style='color:var(--text-secondary);'>Suggested Funding Range: <span style='font-weight:700; color:#0984e3;'>₹{r['suggested_min']:,} — ₹{r['suggested_max']:,}</span></p>",
                 unsafe_allow_html=True)
             col_rec1.markdown(
                 f"<p style='font-size:12px; color:var(--text-secondary);'>Deals: {r['deals']} | Unique Startups: {r['unique_startups']}</p>",
                 unsafe_allow_html=True)
 
             col_rec2.markdown(
-                f"<h3 style='margin:0; border-left: none; color:var(--primary); text-shadow: 0 0 5px rgba(0, 242, 254, 0.5);'>Score: **{r['score']:.3f}**</h3>",
+                f"<h3 style='margin:0; border-left: none; color:#0984e3;'>Score: **{r['score']:.3f}**</h3>",
                 unsafe_allow_html=True)
 
             with st.expander(f"Details & Top Cities for {r['sector']}"):
@@ -1002,7 +966,7 @@ elif page == "Business Recommendation":
 
 elif page == "Data & Tools":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#70c4b4;'>🛠 Data Management & Utilities</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#636e72;'>🛠 Data Management & Utilities</h2>", unsafe_allow_html=True)
 
     # UI Enhancement 7: Use tabs for Data & Tools section
     preview_tab, analyzer_tab, filter_tab, export_tab = st.tabs(
@@ -1016,9 +980,9 @@ elif page == "Data & Tools":
         col = st.selectbox("Choose Column to Analyze", working_df.columns)
         st.write("### Column Info")
         col_type, col_unique = st.columns(2)
-        col_type.write(f"**Data Type:** `<span style='color:var(--primary);'>{working_df[col].dtype}</span>`",
+        col_type.write(f"**Data Type:** `<span style='color:#0984e3;'>{working_df[col].dtype}</span>`",
                        unsafe_allow_html=True)
-        col_unique.write(f"**Unique Values:** `<span style='color:var(--primary);'>{working_df[col].nunique()}</span>`",
+        col_unique.write(f"**Unique Values:** `<span style='color:#0984e3;'>{working_df[col].nunique()}</span>`",
                          unsafe_allow_html=True)
 
         st.subheader(f"Value Counts for {col}")
