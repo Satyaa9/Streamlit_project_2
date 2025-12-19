@@ -22,115 +22,103 @@ st.set_page_config(page_title="Startup Funding — Project 1 (Advanced)", layout
 
 # --- UI ENHANCEMENT 2: PROFESSIONAL LIGHT THEME CSS ---
 # Targeted specifically to fix visibility issues when system is in Light Mode
+# --- ADVANCED UI ENHANCEMENT: MODERN GLASS-DASHBOARD ---
 CYBER_LIGHT_CSS = """
 <style>
-/* FORCE GLOBAL LIGHT THEME */
-:root {
-    --st-color-background: #f8f9fa;
-    --st-color-secondary-background: #ffffff;
-    --st-color-text: #1e293b;
-    --primary-color: #007bff;
+/* 1. GLOBAL WRAPPER & BACKGROUND */
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(135deg, #f8f9fc 0%, #eff2f7 100%) !important;
 }
 
-/* Force App Background */
-[data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stApp"] {
-    background-color: #f8f9fa !important;
-}
-
-/* Force Text Visibility */
-[data-testid="stApp"] * {
-    color: #1e293b;
-}
-
-:root{
-  --primary: #007bff; /* Azure Blue */
-  --secondary: #6366f1; /* Indigo */
-  --background: #f8f9fa;
-  --surface: #ffffff;
-  --card-bg: #ffffff;
-  --text-primary: #1e293b;
-  --text-secondary: #64748b;
-  --gradient-neon: linear-gradient(90deg, #007bff, #6366f1);
-}
-
-/* Main container cards - Soft Elevation */
+/* 2. THE GLASS CARD EFFECT */
+/* This creates the elevated, modern look for every section */
 .section-card {
-  background: var(--card-bg) !important;
-  padding: 22px;
-  border-radius: 15px;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(8px);
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    margin-bottom: 25px;
 }
 
-/* Metric cards override */
+/* 3. METRIC CARD ENHANCEMENT */
+/* Makes metrics look like digital tiles */
 div[data-testid="stMetric"] {
-  background: var(--surface) !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
+    background: white !important;
+    border-radius: 15px !important;
+    padding: 15px !important;
+    border: 1px solid #eef2f6 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important;
+    transition: transform 0.2s ease;
 }
-div[data-testid="stMetric"] label p {
-    color: var(--text-secondary) !important;
-    font-weight: 600;
-}
-div[data-testid="stMetric"] div > div:first-child p {
-    color: var(--primary) !important;
-    font-weight: 800 !important;
-    text-shadow: none !important;
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.06) !important;
 }
 
-/* Sidebar styling - Clean White */
+/* 4. GRADIENT HEADERS */
+.header-gradient {
+    background: linear-gradient(90deg, #0b5394, #357abd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 42px;
+    letter-spacing: -1px;
+}
+
+/* 5. SIDEBAR STYLING */
 [data-testid="stSidebar"] {
     background-color: #ffffff !important;
-    border-right: 1px solid #e2e8f0 !important;
+    border-right: 1px solid #eef2f6 !important;
 }
-[data-testid="stSidebar"] * {
-    color: var(--text-primary) !important;
+.st-emotion-cache-1cypcdb { /* Sidebar Header area */
+    background-color: #ffffff !important;
 }
 
-/* Tabs - Modern Minimalist */
-.stTabs [data-baseweb="tab-list"] button {
-  background-color: transparent !important;
-  color: var(--text-secondary) !important;
-  font-weight: 600 !important;
+/* 6. BUTTONS & INPUTS */
+.stButton>button {
+    width: 100%;
+    border-radius: 12px !important;
+    background: linear-gradient(90deg, #007bff, #0056b3) !important;
+    color: white !important;
+    border: none !important;
+    padding: 10px 24px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+}
+.stButton>button:hover {
+    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4) !important;
+    opacity: 0.9;
+}
+
+/* 7. TABS - MODERN MINIMALIST */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 10px;
+}
+.stTabs [data-baseweb="tab"] {
+    background-color: transparent !important;
+    border-radius: 8px !important;
+    padding: 8px 16px !important;
+    color: #64748b !important;
 }
 .stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
-  color: var(--primary) !important;
-  border-bottom: 2px solid var(--primary) !important;
+    background-color: #e7f1ff !important;
+    color: #007bff !important;
+    font-weight: 700 !important;
 }
 
-/* Header with Gradient */
-.header-gradient {
-  font-size:48px; 
-  font-weight:900;
-  background: var(--gradient-neon);
-  -webkit-background-clip: text; 
-  color:transparent;
-  margin-bottom: 0;
+/* 8. DATA TABLES */
+.stDataFrame, [data-testid="stTable"] {
+    border-radius: 12px;
+    overflow: hidden;
 }
 
-/* Sub-headers */
+/* 9. SUBHEADERS */
 h3 {
-    border-left: 4px solid var(--primary);
-    padding-left: 12px;
-    color: var(--text-primary) !important;
-}
-h4 {
-    color: var(--primary) !important;
-}
-
-/* Buttons */
-.stButton>button {
-    background: var(--gradient-neon) !important;
-    color: white !important;
-    font-weight: 700;
-    border: none;
-    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
-}
-
-/* DataFrames Fix */
-.stDataFrame {
-    background-color: #ffffff !important;
+    color: #1e293b !important;
+    font-weight: 700 !important;
+    margin-top: 10px !important;
 }
 </style>
 """
@@ -215,6 +203,8 @@ def safe_contains(series, pat):
         return pat_str in investors
 
     return series.apply(check_investors)
+
+
 
 
 # ------------------------------
