@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
+import pydeck as pdk  # NEW IMPORT FOR 3D MAPS
 from io import StringIO, BytesIO
 from plotly.subplots import make_subplots
 import plotly.graph_objects as go
@@ -21,104 +22,105 @@ WORDCLOUD_OK = False
 st.set_page_config(page_title="Startup Funding — Project 1 (Advanced)", layout="wide", initial_sidebar_state="expanded")
 
 # --- UI ENHANCEMENT 2: PROFESSIONAL LIGHT THEME CSS ---
-# Targeted specifically to fix visibility issues when system is in Light Mode
-# --- ADVANCED UI ENHANCEMENT: MODERN GLASS-DASHBOARD ---
 CYBER_LIGHT_CSS = """
 <style>
-/* 1. GLOBAL WRAPPER & BACKGROUND */
-[data-testid="stAppViewContainer"] {
-    background: linear-gradient(135deg, #f8f9fc 0%, #eff2f7 100%) !important;
+/* 1. DEFINE DYNAMIC COLORS BASED ON THEME */
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --accent-primary: #007bff;
+    --accent-secondary: #6366f1;
+    --metric-bg: #ffffff;
 }
 
-/* 2. THE GLASS CARD EFFECT */
-/* This creates the elevated, modern look for every section */
+/* Dark Mode detection via Streamlit's container data attribute */
+[data-theme="dark"] {
+    --glass-bg: rgba(15, 23, 42, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-primary: #00f2fe;
+    --accent-secondary: #a87ffc;
+    --metric-bg: #1e293b;
+}
+
+/* 2. GLOBAL STYLES */
+[data-testid="stAppViewContainer"] {
+    background: transparent !important;
+}
+
+/* 3. ADAPTIVE GLASS CARDS */
 .section-card {
-    background: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(8px);
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
     padding: 25px;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.5) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
     margin-bottom: 25px;
+    color: var(--text-main);
 }
 
-/* 3. METRIC CARD ENHANCEMENT */
-/* Makes metrics look like digital tiles */
+/* 4. DYNAMIC METRIC CARDS */
 div[data-testid="stMetric"] {
-    background: white !important;
+    background: var(--metric-bg) !important;
+    border: 1px solid var(--glass-border) !important;
     border-radius: 15px !important;
     padding: 15px !important;
-    border: 1px solid #eef2f6 !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important;
-    transition: transform 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05) !important;
 }
-div[data-testid="stMetric"]:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.06) !important;
+div[data-testid="stMetric"] label p {
+    color: var(--text-muted) !important;
+}
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+    color: var(--accent-primary) !important;
 }
 
-/* 4. GRADIENT HEADERS */
+/* 5. GRADIENT HEADERS */
 .header-gradient {
-    background: linear-gradient(90deg, #0b5394, #357abd);
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 800;
-    font-size: 42px;
-    letter-spacing: -1px;
 }
 
-/* 5. SIDEBAR STYLING */
+/* 6. SIDEBAR FIX */
 [data-testid="stSidebar"] {
-    background-color: #ffffff !important;
-    border-right: 1px solid #eef2f6 !important;
-}
-.st-emotion-cache-1cypcdb { /* Sidebar Header area */
-    background-color: #ffffff !important;
+    border-right: 1px solid var(--glass-border);
 }
 
-/* 6. BUTTONS & INPUTS */
+/* 7. ADAPTIVE BUTTONS */
 .stButton>button {
-    width: 100%;
-    border-radius: 12px !important;
-    background: linear-gradient(90deg, #007bff, #0056b3) !important;
+    background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)) !important;
     color: white !important;
     border: none !important;
-    padding: 10px 24px !important;
+    border-radius: 12px !important;
     font-weight: 600 !important;
-    transition: all 0.3s ease !important;
+    transition: transform 0.2s ease;
 }
 .stButton>button:hover {
-    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4) !important;
-    opacity: 0.9;
+    transform: scale(1.02);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
 }
 
-/* 7. TABS - MODERN MINIMALIST */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 10px;
-}
-.stTabs [data-baseweb="tab"] {
-    background-color: transparent !important;
-    border-radius: 8px !important;
-    padding: 8px 16px !important;
-    color: #64748b !important;
-}
-.stTabs [data-baseweb="tab-list"] button[aria-selected="true"] {
-    background-color: #e7f1ff !important;
-    color: #007bff !important;
-    font-weight: 700 !important;
-}
-
-/* 8. DATA TABLES */
-.stDataFrame, [data-testid="stTable"] {
+/* 8. TABLE READABILITY */
+.stDataFrame {
+    background: var(--metric-bg);
     border-radius: 12px;
-    overflow: hidden;
 }
 
-/* 9. SUBHEADERS */
-h3 {
-    color: #1e293b !important;
-    font-weight: 700 !important;
-    margin-top: 10px !important;
+/* 9. CUSTOM SELECTBOX STYLING (For Sidebar Navigation) */
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: var(--metric-bg);
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+}
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+    color: var(--text-main);
 }
 </style>
 """
@@ -141,7 +143,7 @@ st.markdown("""
 
 
 # ------------------------------
-# Helper functions (No changes needed here)
+# Helper functions
 # ------------------------------
 def standardize_columns(df):
     rename_map = {
@@ -174,8 +176,6 @@ def df_to_csv_bytes(df):
     return df.to_csv(index=False).encode("utf-8")
 
 
-# Splits the comma-separated investor string, explodes the list into individual rows,
-# strips whitespace, and returns sorted unique names.
 def extract_investor_list(df):
     inv_series = (
         df.get("investors", pd.Series([], dtype=str))
@@ -189,8 +189,6 @@ def extract_investor_list(df):
     return sorted(inv_series.unique())
 
 
-# Applies a custom function to split, strip, and check for an exact match within the investor list,
-# preventing incorrect substring matches (e.g., matching "Capital" inside "Global Capital")
 def safe_contains(series, pat):
     pat_str = str(pat).strip()
     if not pat_str:
@@ -205,10 +203,43 @@ def safe_contains(series, pat):
     return series.apply(check_investors)
 
 
+# --- NEW: Coordinate Lookup for Indian Cities ---
+def get_coordinates(city_name):
+    # Dictionary of Lat/Lon for major Indian startup hubs
+    # Format: "CityName": [Longitude, Latitude] (PyDeck uses Lon, Lat)
+    coords = {
+        "Satara": [ 74.0057, 17.6887],
+        "Bengaluru": [77.5946, 12.9716],
+        "Bangalore": [77.5946, 12.9716],
+        "Mumbai": [72.8777, 19.0760],
+        "Delhi": [77.1025, 28.7041],
+        "New Delhi": [77.2090, 28.6139],
+        "Gurugram": [77.0266, 28.4595],
+        "Gurgaon": [77.0266, 28.4595],
+        "Noida": [77.3910, 28.5355],
+        "Pune": [73.8567, 18.5204],
+        "Chennai": [80.2707, 13.0827],
+        "Hyderabad": [78.4867, 17.3850],
+        "Ahmedabad": [72.5714, 23.0225],
+        "Jaipur": [75.7873, 26.9124],
+        "Kolkata": [88.3639, 22.5726],
+        "Chandigarh": [76.7794, 30.7333],
+        "Indore": [75.8577, 22.7196],
+        "Goa": [74.1240, 15.2993],
+        "Vadodara": [73.1812, 22.3072],
+        "Coimbatore": [76.9558, 11.0168],
+        "Thiruvananthapuram": [76.9366, 8.5241],
+        "Kochi": [76.2711, 9.9312],
+        "Surat": [72.8311, 21.1702],
+        "Nagpur": [79.0882, 21.1458]
+    }
+    # Return coords if found, else None
+    cleaned_city = str(city_name).split("/")[0].strip()  # Handle cases like "Mumbai/Thane"
+    return coords.get(cleaned_city, None)
 
 
 # ------------------------------
-# Load & prepare data (No changes needed here)
+# Load & prepare data
 # ------------------------------
 @st.cache_data(show_spinner=False)
 def load_data(path="project.csv"):
@@ -256,7 +287,7 @@ working_df = st.session_state["working_df"]
 
 
 # ------------------------------
-# Aggregations for business recommendation (No changes needed here)
+# Aggregations for business recommendation
 # ------------------------------
 @st.cache_data
 def sector_summary(df):
@@ -306,7 +337,7 @@ sector_city = sector_city_breakdown(working_df)
 
 
 # ------------------------------
-# Recommendation logic (No changes needed here)
+# Recommendation logic
 # ------------------------------
 def recommend_businesses(budget, preferred_sector=None, preferred_city=None, top_n=5):
     results = []
@@ -380,7 +411,7 @@ def color_for_page(page_name):
     # Map pages to hex colors for sidebar title styling
     colors = {
         "Overview": "#007bff", "Startups": "#6366f1", "Investors & Analysis": "#2d3436",
-        "Sectors": "#d63031", "Cities": "#00b894",
+        "Sectors": "#d63031", "Geospatial Intelligence": "#00b894",
         "Investor Comparison": "#e17055", "Trends": "#6c5ce7", "Business Recommendation": "#0984e3",
         "Data & Tools": "#636e72"
     }
@@ -388,9 +419,8 @@ def color_for_page(page_name):
 
 
 # ------------------------------
-# Linear Regression Prediction Logic (New)
+# Linear Regression Prediction Logic
 # ------------------------------
-
 @st.cache_data
 def get_prediction(data_series, forecast_steps=1):
     """
@@ -423,36 +453,45 @@ def get_prediction(data_series, forecast_steps=1):
 
 
 # ------------------------------
-# Sidebar Navigation
+# Sidebar Navigation (MODIFIED: REPLACED RADIO WITH SELECTBOX)
 # ------------------------------
 page_color = color_for_page(st.session_state.get('page', "Overview"))
-st.sidebar.markdown(f"<h1 style='color:{page_color};'>🚀 FUNDING MATRIX</h1>",
+st.sidebar.markdown(f"<h1 style='color:{page_color};'>FUNDING MATRIX</h1>",
                     unsafe_allow_html=True)
 
-# Use st.session_state to track the current page, ensuring the sidebar reflects the current state
 if 'page' not in st.session_state:
     st.session_state['page'] = "Overview"
 
-# --- MODIFICATION: Combine "Investors" and "Investor Analysis" ---
-page = st.sidebar.radio("Navigate", [
+# Create a selectbox for navigation
+page_options = [
     "Overview",
     "Startups",
-    "Investors & Analysis",  # Combined page name
+    "Investors & Analysis",
     "Sectors",
-    "Cities",
+    "Geospatial Intelligence",
     "Investor Comparison",
     "Trends",
     "Business Recommendation",
     "Data & Tools"
-], index=[
-    "Overview", "Startups", "Investors & Analysis", "Sectors", "Cities",
-    "Investor Comparison", "Trends", "Business Recommendation", "Data & Tools"
-].index(st.session_state['page']) if st.session_state['page'] not in ["Investors", "Investor Analysis"] else 2,
-                        key='page_radio')
+]
+
+# Ensure the index matches current session state
+current_index = 0
+if st.session_state['page'] in page_options:
+    current_index = page_options.index(st.session_state['page'])
+
+page = st.sidebar.selectbox(
+    "Navigate to Module:",
+    page_options,
+    index=current_index,
+    key='page_select'
+)
+
+# Update session state
 st.session_state['page'] = page
 
 # ------------------------------
-# PAGES (UI Enhancements applied to each section)
+# PAGES
 # ------------------------------
 
 if page == "Overview":
@@ -466,7 +505,6 @@ if page == "Overview":
     sector_count = working_df["sector"].nunique()
     top_sector = working_df.groupby("sector")["amount"].sum().idxmax()
 
-    # UI Enhancement 3: Use metrics in columns for quick summary
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric("Total Funding (INR)", f"₹{int(total_funding):,}")
     col2.metric("Total Startups", total_startups)
@@ -479,7 +517,6 @@ if page == "Overview":
     st.markdown("</div>", unsafe_allow_html=True)
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
 
-    # UI Enhancement 4: Use tabs for organized view
     trend_tab, sector_tab = st.tabs(["📈 Funding Trend (YoY)", "🏭 Top Sectors"])
 
     with trend_tab:
@@ -490,20 +527,14 @@ if page == "Overview":
             .sum(numeric_only=True)
             .reset_index()
             .sort_values("year")
-            .set_index("year")  # Set index to year for prediction function
+            .set_index("year")
         )
         yearly["growth_%"] = yearly["amount"].pct_change() * 100
-        yearly.reset_index(inplace=True)  # Reset index for plotting/display
+        yearly.reset_index(inplace=True)
 
-        # --- TRENDS PREDICTION IMPLEMENTATION ---
-
-        # 1. Get prediction for the next year
         pred_series, _ = get_prediction(yearly.set_index("year")["amount"], forecast_steps=1)
 
-        # 2. Create the Plotly figure
         fig = go.Figure()
-
-        # Add historical data
         fig.add_trace(go.Scatter(
             x=yearly['year'],
             y=yearly['amount'],
@@ -513,9 +544,7 @@ if page == "Overview":
             marker=dict(size=8, color=color_for_page("Trends"))
         ))
 
-        # 3. Add prediction trace
         if pred_series is not None and not pred_series.empty:
-            # Combine last historical point with forecast point
             last_year = yearly['year'].max()
             last_amount = yearly['amount'].iloc[-1]
             next_year = pred_series.index[0]
@@ -532,7 +561,6 @@ if page == "Overview":
                 line=dict(color='#d63031', dash='dash'),
                 marker=dict(size=8, symbol='star', color='#d63031')
             ))
-
             st.info(f"🔮 **Forecast for {int(next_year)}:** ₹{int(next_amount):,.0f} (Based on Linear Trend)")
 
         fig.update_layout(
@@ -544,8 +572,6 @@ if page == "Overview":
         )
 
         st.plotly_chart(fig, use_container_width=True)
-        # --- END TRENDS PREDICTION ---
-
         st.dataframe(yearly.style.format({'amount': '₹{:,.0f}', 'growth_%': '{:.2f}%'}), use_container_width=True,
                      height=200)
 
@@ -555,7 +581,7 @@ if page == "Overview":
             .sum()
             .reset_index()
             .sort_values("amount", ascending=False)
-            .head(15)  # Show top 15 for better context
+            .head(15)
         )
         st.subheader("Top 15 Funded Sectors")
         st.plotly_chart(px.bar(sec, x="sector", y="amount", text="amount",
@@ -569,26 +595,88 @@ elif page == "Startups":
     st.markdown("<h2 style='color:#6366f1;'>🚀 Startup Deep Dive</h2>", unsafe_allow_html=True)
     selected = st.selectbox("Select Startup", sorted(working_df["startup"].unique()))
 
+    # Original startup detailed view logic
     data = working_df[working_df["startup"] == selected]
 
-    # 🐞 FIX IMPLEMENTATION: Remove the first row (index 0)
-    if not data.empty and len(data) > 1:
-        data = data.iloc[1:]
-    elif not data.empty and len(data) == 1:
-        # If there's only one row, display it
+    # 🐞 FIX IMPLEMENTATION: Remove the first row (index 0) if multiple rows exist
+    display_data = data.copy()
+    if not display_data.empty and len(display_data) > 1:
+        display_data = display_data.iloc[1:]
+    elif not display_data.empty and len(display_data) == 1:
         pass
 
     st.markdown(f"### Funding Rounds for **{selected}**")
-    st.dataframe(data, use_container_width=True)
+    st.dataframe(display_data, use_container_width=True)
 
-    if "round_type" in data.columns and not data.empty:
+    if "round_type" in display_data.columns and not display_data.empty:
         st.subheader("Funding by Round Type")
-        st.plotly_chart(px.bar(data, x="round_type", y="amount",
+        st.plotly_chart(px.bar(display_data, x="round_type", y="amount",
                                template="plotly_white",
                                title=f"Funding Amounts by Round Type for {selected}"), use_container_width=True)
+
+    # --- INTELLIGENT COMPETITOR MAPPING SECTION ---
+    st.markdown("<hr style='border-top: 2px solid #e0e0e0; margin: 30px 0;'>", unsafe_allow_html=True)
+
+    # Check if we have sector info to proceed
+    if not data.empty:
+        sector_val = data["sector"].iloc[0]  # Get the sector of the selected startup
+
+        st.subheader("🎯 Intelligent Competitor Mapping")
+        st.markdown(f"Comparing **{selected}** with other startups in the **{sector_val}** sector.")
+
+        # 1. Discover Peers
+        peers = working_df[working_df["sector"] == sector_val].groupby("startup")["amount"].sum().reset_index()
+        peers = peers.sort_values("amount", ascending=False).reset_index(drop=True)
+        peers["Rank"] = peers.index + 1
+
+        # 2. Metrics (Rank, Percentile)
+        total_peers = len(peers)
+        current_rank_row = peers[peers["startup"] == selected]
+
+        if not current_rank_row.empty:
+            current_rank = current_rank_row["Rank"].iloc[0]
+            percentile = ((total_peers - current_rank + 1) / total_peers) * 100
+        else:
+            current_rank = "N/A"
+            percentile = 0
+
+        col_m1, col_m2, col_m3 = st.columns(3)
+        col_m1.metric("Sector Rank", f"#{current_rank} / {total_peers}")
+        col_m2.metric("Market Percentile", f"{percentile:.1f}%")
+        col_m3.metric("Sector Median Funding", f"₹{int(peers['amount'].median()):,}")
+
+        # 3. Visualization (Bubble Chart)
+        sector_landscape = working_df[working_df["sector"] == sector_val].copy()
+        # Create a category column for color coding
+        sector_landscape["Category"] = sector_landscape["startup"].apply(
+            lambda x: "Selected Target" if x == selected else "Competitor"
+        )
+
+        # Generate Bubble Chart
+        fig_comp = px.scatter(
+            sector_landscape,
+            x="year",
+            y="amount",
+            size="amount",
+            color="Category",
+            hover_name="startup",
+            size_max=60,
+            title=f"Competitive Landscape: {sector_val} Timeline",
+            labels={"amount": "Funding Amount", "year": "Founded/Funded Year"},
+            color_discrete_map={"Selected Target": "#ff4b4b", "Competitor": "#007bff"},
+            # Red for target, Blue for others
+            template="plotly_white"
+        )
+
+        st.plotly_chart(fig_comp, use_container_width=True)
+
+        # 4. Peer Table
+        with st.expander(f"View Top Competitors in {sector_val}"):
+            st.table(peers.head(10).style.format({'amount': '₹{:,.0f}'}))
+
     st.markdown("</div>", unsafe_allow_html=True)
 
-# --- MODIFICATION: Combined Investor Section ---
+
 elif page == "Investors & Analysis":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
     st.markdown("<h2 style='color:#2d3436;'>💼 Investor Portfolio & Performance</h2>", unsafe_allow_html=True)
@@ -644,20 +732,20 @@ elif page == "Sectors":
         col_s2.metric("Total Startups in Sector", data['startup'].nunique())
         col_s3.metric("Total Deals", len(data))
 
-        # --- SECTOR GROWTH PREDICTION IMPLEMENTATION ---
+        # --- SECTOR GROWTH PREDICTION ---
         yearly_sector = data.groupby("year")["amount"].sum()
-
-        # Calculate predicted funding for next year
         pred_series, _ = get_prediction(yearly_sector, forecast_steps=1)
 
         if pred_series is not None and len(yearly_sector) >= 2:
             current_funding = yearly_sector.iloc[-1]
             predicted_funding = pred_series.iloc[0]
 
-            # Calculate predicted growth percentage
-            predicted_growth_rate = ((predicted_funding - current_funding) / current_funding) * 100
+            # Avoid division by zero
+            if current_funding > 0:
+                predicted_growth_rate = ((predicted_funding - current_funding) / current_funding) * 100
+            else:
+                predicted_growth_rate = 0
 
-            # Choose color based on positive/negative growth
             growth_color = "green" if predicted_growth_rate >= 0 else "red"
 
             col_s4.markdown(
@@ -670,7 +758,6 @@ elif page == "Sectors":
             )
         else:
             col_s4.metric("Predicted Growth", "N/A (Too few years)", delta="Requires >2 years")
-        # --- END SECTOR GROWTH PREDICTION ---
 
         st.markdown(f"### Top Funded Startups in **{sector}**")
         st.dataframe(summary.style.format({'total_funding': '₹{:,.0f}'}), use_container_width=True)
@@ -679,40 +766,80 @@ elif page == "Sectors":
                                title=f"Top 10 Startups by Funding in {sector}"), use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-elif page == "Cities":
+# --- REPLACED CITIES PAGE WITH GEOSPATIAL INTELLIGENCE ---
+elif page == "Geospatial Intelligence":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("<h2 style='color:#00b894;'>📍 City Investment Hubs</h2>", unsafe_allow_html=True)
+    st.markdown("<h2 style='color:#00b894;'>🗺️ Geospatial Intelligence Hub</h2>", unsafe_allow_html=True)
 
-    cities = sorted(working_df["city"].dropna().unique())
-    city = st.selectbox("Select City", ["-- choose --"] + cities)
+    st.markdown("""
+    Visualize funding density across India using an interactive 3D map. 
+    **Tall columns** represent higher funding volume. **Color** represents deal count intensity.
+    """)
 
-    if city != "-- choose --":
-        df_city = working_df[working_df["city"] == city]
+    # 1. Aggregate Data by City
+    city_agg = working_df.groupby("city").agg(
+        total_funding=("amount", "sum"),
+        deal_count=("startup", "count"),
+        top_sector=("sector", lambda x: x.mode()[0] if not x.mode().empty else "Mix")
+    ).reset_index()
 
-        total_funding = df_city["amount"].sum()
-        total_startups = df_city["startup"].nunique()
-        total_deals = len(df_city)
+    # 2. Get Coordinates
+    # We apply the helper function to get [lon, lat]
+    city_agg["coordinates"] = city_agg["city"].apply(get_coordinates)
 
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Total Funding", f"₹{int(total_funding):,}")
-        c2.metric("Total Startups", total_startups)
-        c3.metric("Total Deals", total_deals)
+    # 3. Filter out cities where coordinates were not found
+    map_data = city_agg.dropna(subset=["coordinates"])
 
-        # UI Enhancement 5: Use tabs to separate tables and trends
-        top_tab, trend_tab = st.tabs(["Top Startups", "Funding Trend"])
+    if not map_data.empty:
+        # 4. PyDeck Layer Configuration
+        layer = pdk.Layer(
+            "ColumnLayer",
+            data=map_data,
+            get_position="coordinates",
+            get_elevation="total_funding",
+            elevation_scale=50,  # Adjust scale to make bars visible but not overwhelming
+            radius=4000,  # Radius of the column in meters
+            get_fill_color="[255, 165, 0, 180]",  # Orange base color
+            pickable=True,
+            auto_highlight=True,
+        )
 
-        with top_tab:
-            top = df_city.groupby("startup")["amount"].sum().reset_index().sort_values("amount", ascending=False)
-            st.markdown(f"### Top Funded Startups in **{city}**")
-            st.dataframe(top.style.format({'amount': '₹{:,.0f}'}), use_container_width=True)
+        # 5. Tooltip Configuration
+        tooltip = {
+            "html": "<b>{city}</b><br/>Funding: ₹{total_funding}<br/>Deals: {deal_count}<br/>Top Sector: {top_sector}",
+            "style": {"background": "grey", "color": "white", "font-family": '"Helvetica Neue", Arial',
+                      "z-index": "10000"},
+        }
 
-        with trend_tab:
-            trend = df_city.groupby("year")["amount"].sum().reset_index()
-            st.subheader("Funding Trend Over Years")
-            st.plotly_chart(px.line(trend, x="year", y="amount",
-                                    template="plotly_white",
-                                    title=f"Funding Trend in {city}"),
-                            use_container_width=True)
+        # 6. View State (Centered on India)
+        view_state = pdk.ViewState(
+            latitude=20.5937,
+            longitude=78.9629,
+            zoom=4,
+            pitch=50,  # Tilt for 3D effect
+        )
+
+        # 7. Render Map
+        r = pdk.Deck(
+            layers=[layer],
+            initial_view_state=view_state,
+            tooltip=tooltip,
+            map_style=pdk.map_styles.DARK,  # Use Dark style for high contrast
+        )
+
+        st.pydeck_chart(r)
+
+        # 8. City Stats Table (Below Map)
+        st.markdown("### 🏙️ City Performance Metrics")
+        st.dataframe(
+            map_data[["city", "total_funding", "deal_count", "top_sector"]]
+            .sort_values("total_funding", ascending=False)
+            .style.format({"total_funding": "₹{:,.0f}"}),
+            use_container_width=True
+        )
+    else:
+        st.warning("Could not map city coordinates. Please check city names in dataset.")
+
     st.markdown("</div>", unsafe_allow_html=True)
 
 elif page == "Investor Comparison":
@@ -756,7 +883,6 @@ elif page == "Trends":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
     st.markdown("<h2 style='color:#6c5ce7;'>📈 Funding Trends over Years</h2>", unsafe_allow_html=True)
 
-    # Note: We must recalculate yearly here to prevent caching issues from modifications in other pages
     yearly_df = (
         working_df.groupby("year")
         .agg(
@@ -776,20 +902,13 @@ elif page == "Trends":
 
     fund_tab, deal_tab, avg_tab = st.tabs(["Total Funding", "Deal Count", "Average Funding"])
 
-    # --- TRENDS PREDICTION RE-IMPLEMENTATION for Total Funding and Deal Count ---
-
-    # Prediction for Total Funding
+    # --- TRENDS PREDICTION ---
     fund_pred_series, _ = get_prediction(yearly_df["total_funding"], forecast_steps=1)
-
-    # Prediction for Deal Count
     deal_pred_series, _ = get_prediction(yearly_df["deal_count"], forecast_steps=1)
 
     with fund_tab:
         st.subheader("Total Funding by Year (with Forecast)")
-
         fig_fund = go.Figure()
-
-        # Historical data
         fig_fund.add_trace(go.Scatter(
             x=yearly_df.index,
             y=yearly_df['total_funding'],
@@ -798,7 +917,6 @@ elif page == "Trends":
             line=dict(color='orange'), marker=dict(size=8, color='orange')
         ))
 
-        # Forecast data
         if fund_pred_series is not None and not fund_pred_series.empty:
             last_year = yearly_df.index.max()
             last_amount = yearly_df['total_funding'].iloc[-1]
@@ -818,14 +936,13 @@ elif page == "Trends":
             ))
             st.info(f"🔮 **Total Funding Forecast for {int(next_year)}:** ₹{int(next_amount):,.0f}")
 
-        fig_fund.update_layout(title="Total Funding by Year", template="plotly_white", yaxis_title="Total Funding (INR)")
+        fig_fund.update_layout(title="Total Funding by Year", template="plotly_white",
+                               yaxis_title="Total Funding (INR)")
         st.plotly_chart(fig_fund, use_container_width=True)
 
     with deal_tab:
         st.subheader("Total Deals by Year (with Forecast)")
         fig_deal = go.Figure()
-
-        # Historical data
         fig_deal.add_trace(go.Bar(
             x=yearly_df.index,
             y=yearly_df['deal_count'],
@@ -833,10 +950,9 @@ elif page == "Trends":
             marker_color='#6c5ce7'
         ))
 
-        # Forecast data
         if deal_pred_series is not None and not deal_pred_series.empty:
             next_year = deal_pred_series.index[0]
-            next_count = max(0, int(deal_pred_series.iloc[0]))  # Ensure count is non-negative
+            next_count = max(0, int(deal_pred_series.iloc[0]))
 
             fig_deal.add_trace(go.Bar(
                 x=[next_year],
@@ -862,32 +978,21 @@ elif page == "Business Recommendation":
     st.markdown("<h2 style='color:#0984e3;'>💡 Business Recommendation Engine</h2>", unsafe_allow_html=True)
 
     with st.expander("🛠 Set Recommendation Parameters", expanded=True):
-
-        # MODIFIED: Adjusted layout for Budget and Slider only
         col_budget, col_slider = st.columns([1, 2])
-
         default_budget = int(np.median(working_df["amount"]))
         budget = col_budget.number_input("Available Budget (₹)", min_value=0, value=default_budget, step=10000)
-
         top_k = col_slider.slider("Number of recommendations", 1, 10, 5)
-
-        # Variables set to None for the function call (since inputs were removed)
         preferred_sector = None
         preferred_city = None
 
         if st.button("🚀 EXECUTE RECOMMENDATION"):
             st.session_state["show_recs"] = True
-            # MODIFIED: Saved only necessary parameters
             st.session_state["recs_params"] = (budget, preferred_sector, preferred_city, top_k)
 
-    st.markdown("</div>", unsafe_allow_html=True)  # End of parameter card
+    st.markdown("</div>", unsafe_allow_html=True)
 
     if st.session_state.get("show_recs", False) and "recs_params" in st.session_state:
-
-        # MODIFIED: Unpack using four variables to match the definition
         budget, preferred_sector, preferred_city, top_k = st.session_state["recs_params"]
-
-        # Call function with the actual parameters (which will be None for sector/city)
         recs, all_recs = recommend_businesses(
             budget=budget,
             preferred_sector=preferred_sector,
@@ -901,18 +1006,12 @@ elif page == "Business Recommendation":
         out_rows = []
 
         for i, r in enumerate(recs, start=1):
-
-            # --- Recommendation Card ---
-            # New recommendation card style with light border
             st.markdown(
                 f"<div style='border: 1px solid #0984e3; border-radius: 12px; padding: 20px; margin-bottom: 20px; background: rgba(9, 132, 227, 0.05);'>",
                 unsafe_allow_html=True)
 
-            # UI Enhancement 6: Use columns for scores and main details for clarity
             col_rec1, col_rec2 = st.columns([3, 1])
-
-            col_rec1.markdown(f"#### {i}. <span style='color:#0984e3;'>{r['sector']}</span>",
-                              unsafe_allow_html=True)
+            col_rec1.markdown(f"#### {i}. <span style='color:#0984e3;'>{r['sector']}</span>", unsafe_allow_html=True)
             col_rec1.markdown(
                 f"<p style='color:var(--text-secondary);'>Suggested Funding Range: <span style='font-weight:700; color:#0984e3;'>₹{r['suggested_min']:,} — ₹{r['suggested_max']:,}</span></p>",
                 unsafe_allow_html=True)
@@ -925,7 +1024,6 @@ elif page == "Business Recommendation":
                 unsafe_allow_html=True)
 
             with st.expander(f"Details & Top Cities for {r['sector']}"):
-
                 score_cols = st.columns(4)
                 score_cols[0].metric("Funding Fit", f"{r['fit_score']:.3f}")
                 score_cols[1].metric("Market Demand", f"{r['demand_score']:.3f}")
@@ -938,7 +1036,7 @@ elif page == "Business Recommendation":
                     df_city["amount"] = df_city["amount"].apply(lambda x: f"₹{int(x):,}")
                     st.table(df_city)
 
-            st.markdown("</div>", unsafe_allow_html=True)  # End of recommendation wrapper
+            st.markdown("</div>", unsafe_allow_html=True)
 
             out_rows.append({
                 "rank": i,
@@ -949,8 +1047,7 @@ elif page == "Business Recommendation":
             })
 
         export_df = pd.DataFrame(out_rows)
-        st.download_button("Download Recommendations CSV", df_to_csv_bytes(export_df),
-                           "business_recommendations.csv")
+        st.download_button("Download Recommendations CSV", df_to_csv_bytes(export_df), "business_recommendations.csv")
         st.markdown("</div>", unsafe_allow_html=True)
 
 
@@ -958,7 +1055,6 @@ elif page == "Data & Tools":
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
     st.markdown("<h2 style='color:#636e72;'>🛠 Data Management & Utilities</h2>", unsafe_allow_html=True)
 
-    # UI Enhancement 7: Use tabs for Data & Tools section
     preview_tab, analyzer_tab, filter_tab, export_tab = st.tabs(
         ["Preview Data", "Column Analyzer", "Data Filter", "Export CSV"])
 
